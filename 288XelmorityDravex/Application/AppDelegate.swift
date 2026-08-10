@@ -21,15 +21,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate, MessagingDelegate, UNUser
         AppsFlyerLib.shared().deepLinkDelegate = self
         AppsFlyerLib.shared().start()
 
-        // TODO: Add GoogleService-Info.plist to the app target, then FirebaseApp.configure() will succeed.
-        if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
-            FirebaseApp.configure()
-            Messaging.messaging().delegate = self
-            if let app = FirebaseApp.app() {
-                ConfigManagerOptionalData.firebaseProjectId = app.options.gcmSenderID
-            }
-        } else {
-            print("⚠️ GoogleService-Info.plist missing — Firebase not configured.")
+        FirebaseApp.configure()
+        Messaging.messaging().delegate = self
+        if let app = FirebaseApp.app() {
+            ConfigManagerOptionalData.firebaseProjectId = app.options.gcmSenderID
         }
     }
 
@@ -56,7 +51,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate, MessagingDelegate, UNUser
     }
 
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-        guard FirebaseApp.app() != nil else { return }
         Messaging.messaging().apnsToken = deviceToken
     }
 
